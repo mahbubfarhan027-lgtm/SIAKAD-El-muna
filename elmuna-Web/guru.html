@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Guru — SIAKAD El-muna</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">SIAKAD El-muna</div>
+    <div class="topbar-right">
+      <span class="role-badge">GURU</span>
+      <button id="logoutBtn" type="button" class="btn-outline">Keluar</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Profil Guru -->
+    <section class="card">
+      <h2 id="greetingTitle">Memuat profil guru...</h2>
+      <p class="card-subtitle">Data diambil dari <code>GET /api/guru/me</code></p>
+      <div id="profileAlert" class="alert hidden" role="alert"></div>
+      <div class="info-grid">
+        <div class="info-item"><div class="info-label">NIP</div><div id="guruNip" class="info-value">-</div></div>
+        <div class="info-item"><div class="info-label">Nama Lengkap</div><div id="guruNama" class="info-value">-</div></div>
+        <div class="info-item"><div class="info-label">Bidang Studi</div><div id="guruBidang" class="info-value">-</div></div>
+        <div class="info-item"><div class="info-label">Jenis Kelamin</div><div id="guruJk" class="info-value">-</div></div>
+        <div class="info-item"><div class="info-label">Email</div><div id="guruEmail" class="info-value">-</div></div>
+        <div class="info-item"><div class="info-label">No. HP</div><div id="guruHp" class="info-value">-</div></div>
+      </div>
+    </section>
+
+    <!-- Jadwal Mengajar -->
+    <section class="card">
+      <h2>Jadwal Mengajar Saya</h2>
+      <p class="card-subtitle">Daftar hari, jam, mata pelajaran, dan kelas mengajar.</p>
+      <div id="jadwalAlert" class="alert hidden" role="alert"></div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Hari</th>
+              <th>Jam</th>
+              <th>Mata Pelajaran</th>
+              <th>Kelas</th>
+              <th>Ruang</th>
+              <th>Semester</th>
+            </tr>
+          </thead>
+          <tbody id="jadwalTableBody">
+            <tr><td colspan="6" class="empty-state">Memuat jadwal mengajar...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Input Presensi -->
+    <section class="card">
+      <h2>Input Presensi Kehadiran</h2>
+      <p class="card-subtitle">Pilih jadwal dan tanggal (sampel Matematika Desember 2026: 07, 09, 14, 16, 21, 23).</p>
+      <div id="presensiAlert" class="alert hidden" role="alert"></div>
+
+      <div class="toolbar-grid">
+        <div>
+          <label for="presensiJadwalSelect">Jadwal Mengajar</label>
+          <select id="presensiJadwalSelect"></select>
+        </div>
+        <div>
+          <label for="presensiTanggal">Tanggal Pertemuan</label>
+          <input id="presensiTanggal" type="date">
+        </div>
+        <div>
+          <button id="loadPresensiBtn" type="button" class="btn-outline" style="width:100%">Muat Daftar Siswa</button>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>NIS</th>
+              <th>Nama Siswa</th>
+              <th>L/P</th>
+              <th>Status</th>
+              <th>Keterangan</th>
+            </tr>
+          </thead>
+          <tbody id="presensiTableBody">
+            <tr><td colspan="5" class="empty-state">Pilih jadwal lalu klik "Muat Daftar Siswa".</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="action-bar">
+        <button id="savePresensiBtn" type="button" class="btn-primary btn-auto" disabled>Simpan Presensi</button>
+      </div>
+    </section>
+
+    <!-- Input Nilai -->
+    <section class="card">
+      <h2>Input Nilai Siswa</h2>
+      <p class="card-subtitle">Nilai akhir dihitung otomatis: 30% Tugas + 30% UTS + 40% UAS.</p>
+      <div id="nilaiAlert" class="alert hidden" role="alert"></div>
+
+      <div class="toolbar-grid">
+        <div>
+          <label for="nilaiKelasSelect">Mata Pelajaran & Kelas</label>
+          <select id="nilaiKelasSelect"></select>
+        </div>
+        <div>
+          <button id="loadNilaiBtn" type="button" class="btn-outline" style="width:100%">Muat Daftar Nilai</button>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>NIS</th>
+              <th>Nama Siswa</th>
+              <th>Tugas</th>
+              <th>UTS</th>
+              <th>UAS</th>
+              <th class="text-right">Akhir</th>
+              <th>Predikat</th>
+              <th>Catatan</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="nilaiTableBody">
+            <tr><td colspan="9" class="empty-state">Pilih mapel lalu klik "Muat Daftar Nilai".</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Panel Wali Kelas (tampil otomatis hanya jika menjabat Wali Kelas) -->
+    <section id="waliKelasSection" class="card hidden">
+      <h2 id="waliKelasTitle">Panel Wali Kelas</h2>
+      <p class="card-subtitle">Monitoring kehadiran seluruh siswa perwalian dan penerbitan SK untuk siswa dengan <strong>Alpa > 3</strong>.</p>
+
+      <div id="waliAlert" class="alert hidden" role="alert"></div>
+      <div id="waliWarningBanner" class="alert alert-warning hidden"></div>
+
+      <div class="summary-grid">
+        <div class="summary-box">
+          <div class="info-label">Total Siswa Kelas</div>
+          <div id="waliTotalSiswa" class="summary-value">0</div>
+        </div>
+        <div class="summary-box">
+          <div class="info-label">Siswa Alpa > 3 (Perlu SK)</div>
+          <div id="waliPerluSk" class="summary-value danger">0</div>
+        </div>
+        <div class="summary-box">
+          <div class="info-label">SK Diterbitkan</div>
+          <div id="waliTotalSk" class="summary-value">0</div>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>NIS</th>
+              <th>Nama Siswa</th>
+              <th>L/P</th>
+              <th>Wali Murid</th>
+              <th class="text-right">H</th>
+              <th class="text-right">S</th>
+              <th class="text-right">I</th>
+              <th class="text-right">A</th>
+              <th>Status</th>
+              <th>Tindak Lanjut</th>
+            </tr>
+          </thead>
+          <tbody id="waliRekapBody"></tbody>
+        </table>
+      </div>
+
+      <div id="skFormBox" class="sk-form-box hidden">
+        <h3 id="skFormTitle">Terbitkan SK Peringatan</h3>
+        <form id="skForm">
+          <input id="skSiswaNis" type="hidden">
+          <div class="toolbar-grid">
+            <div>
+              <label for="skJenis">Jenis SK</label>
+              <select id="skJenis">
+                <option value="SP1_PERINGATAN_ALPA">SP1 — Peringatan Alpa (> 3)</option>
+                <option value="SP2_PANGGILAN_WALI">SP2 — Panggilan Orang Tua / Wali</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="skCatatan">Isi / Catatan SK</label>
+            <textarea id="skCatatan" rows="3" placeholder="Tuliskan alasan dan tindak lanjut yang diminta kepada siswa/wali..."></textarea>
+          </div>
+          <div class="sk-actions">
+            <button type="submit" class="btn-danger">Terbitkan SK</button>
+            <button id="cancelSkBtn" type="button" class="btn-outline btn-sm">Batal</button>
+          </div>
+        </form>
+      </div>
+
+      <h3 style="margin:22px 0 10px;font-size:1rem;">Riwayat SK Diterbitkan</h3>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Nomor SK</th>
+              <th>Siswa</th>
+              <th>Jenis</th>
+              <th class="text-right">Alpa</th>
+              <th>Tanggal</th>
+              <th>Status & Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="skListBody">
+            <tr><td colspan="6" class="empty-state">Belum ada SK yang diterbitkan.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Ganti Password -->
+    <section class="card">
+      <h2>Ganti Password</h2>
+      <p class="card-subtitle">Gunakan minimal 6 karakter untuk password baru.</p>
+      <div id="passwordAlert" class="alert hidden" role="alert"></div>
+      <form id="passwordForm" class="password-form">
+        <div class="form-group">
+          <label for="passwordLama">Password Lama</label>
+          <input id="passwordLama" name="passwordLama" type="password" required>
+        </div>
+        <div class="form-group">
+          <label for="passwordBaru">Password Baru</label>
+          <input id="passwordBaru" name="passwordBaru" type="password" minlength="6" required>
+        </div>
+        <button type="submit" class="btn-primary">Simpan Password Baru</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/guru.js"></script>
+</body>
+</html>

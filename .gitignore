@@ -1,0 +1,9 @@
+target
+node_modules
+.vscode
+a.out
+*.log
+application.properties
+.env
+dist
+application-*.properties

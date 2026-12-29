@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Siswa — SIAKAD El-muna</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">SIAKAD El-muna</div>
+    <div class="topbar-right">
+      <span class="role-badge">SISWA</span>
+      <button id="logoutBtn" type="button" class="btn-outline">Keluar</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2 id="greetingTitle">Memuat profil siswa...</h2>
+      <p class="card-subtitle">Biodata diambil dari <code>GET /api/siswa/me</code></p>
+
+      <div id="profileAlert" class="alert hidden" role="alert"></div>
+
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-label">NIS</div>
+          <div id="siswaNis" class="info-value">-</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Nama Lengkap</div>
+          <div id="siswaNama" class="info-value">-</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Jenjang & Kelas</div>
+          <div id="siswaKelas" class="info-value">-</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Jenis Kelamin</div>
+          <div id="siswaJk" class="info-value">-</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Nama Wali</div>
+          <div id="siswaWali" class="info-value">-</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">No. HP Wali</div>
+          <div id="siswaHpWali" class="info-value">-</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Notifikasi SK (muncul otomatis jika ada SK dari wali kelas) -->
+    <section id="skSiswaSection" class="card hidden">
+      <h2 style="color:var(--danger);">Pemberitahuan Surat Peringatan (SK)</h2>
+      <p class="card-subtitle">Surat keterangan resmi yang diterbitkan wali kelas atas ketidakhadiran.</p>
+      <div class="table-wrapper">
+        <table> 
+          <thead> 
+            <tr>
+              <th>Nomor SK</th>
+              <th>Jenis</th>
+              <th class="text-right">Jumlah Alpa</th>
+              <th>Tanggal</th>
+              <th>Wali Kelas</th>
+              <th>Status</th>
+              <th>Catatan</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="skSiswaBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Jadwal Pelajaran Siswa -->
+    <section class="card">
+      <h2>Jadwal Pelajaran</h2>
+      <p class="card-subtitle">Daftar hari, jam, mata pelajaran, dan guru pengajar kelas Anda.</p>
+      <div id="jadwalAlert" class="alert hidden" role="alert"></div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Hari</th>
+              <th>Jam</th>
+              <th>Mata Pelajaran</th>
+              <th>Guru Pengajar</th>
+              <th>Ruang</th>
+            </tr>
+          </thead>
+          <tbody id="jadwalTableBody">
+            <tr><td colspan="5" class="empty-state">Memuat jadwal pelajaran...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Rekap Presensi Siswa -->
+    <section class="card">
+      <h2>Rekap Presensi Kehadiran</h2>
+      <p class="card-subtitle">Riwayat kehadiran dicatat guru (peringatan SK otomatis berlaku jika Alpa > 3).</p>
+      <div id="presensiAlert" class="alert hidden" role="alert"></div>
+      <div id="presensiWarning" class="alert alert-error hidden"></div>
+      <div class="summary-grid">
+        <div class="summary-box"><div class="info-label">Hadir (H)</div><div id="sumHadir" class="summary-value success">0</div></div>
+        <div class="summary-box"><div class="info-label">Sakit (S)</div><div id="sumSakit" class="summary-value">0</div></div>
+        <div class="summary-box"><div class="info-label">Izin (I)</div><div id="sumIzin" class="summary-value">0</div></div>
+        <div class="summary-box"><div class="info-label">Alpa (A)</div><div id="sumAlpa" class="summary-value danger">0</div></div>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Hari</th>
+              <th>Mata Pelajaran</th>
+              <th>Guru</th>
+              <th>Status</th>
+              <th>Keterangan</th>
+            </tr>
+          </thead>
+          <tbody id="presensiTableBody">
+            <tr><td colspan="6" class="empty-state">Memuat riwayat presensi...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Nilai Siswa -->
+    <section class="card">
+      <h2>Nilai Akademik</h2>
+      <p class="card-subtitle">Daftar nilai Tugas (30%), UTS (30%), UAS (40%), Nilai Akhir, dan Predikat.</p>
+      <div id="nilaiAlert" class="alert hidden" role="alert"></div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Mata Pelajaran</th>
+              <th>Semester</th>
+              <th class="text-right">KKM</th>
+              <th class="text-right">Tugas</th>
+              <th class="text-right">UTS</th>
+              <th class="text-right">UAS</th>
+              <th class="text-right">Akhir</th>
+              <th>Predikat</th>
+              <th>Catatan</th>
+            </tr>
+          </thead>
+          <tbody id="nilaiTableBody">
+            <tr><td colspan="9" class="empty-state">Memuat nilai akademik...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Status Tagihan SPP & Biaya</h2>
+      <p class="card-subtitle">Ringkasan dari <code>GET /api/tagihan/me</code></p>
+
+      <div id="tagihanAlert" class="alert hidden" role="alert"></div>
+
+      <div class="summary-grid">
+        <div class="summary-box">
+          <div class="info-label">Jumlah Tagihan</div>
+          <div id="summaryJumlahTagihan" class="summary-value">0</div>
+        </div>
+        <div class="summary-box">
+          <div class="info-label">Total Tagihan</div>
+          <div id="summaryTotalTagihan" class="summary-value">Rp0</div>
+        </div>
+        <div class="summary-box">
+          <div class="info-label">Sisa Belum Dibayar</div>
+          <div id="summarySisaTagihan" class="summary-value success">Rp0</div>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Tagihan</th>
+              <th class="text-right">Total</th>
+              <th class="text-right">Sisa</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="tagihanTableBody">
+            <tr>
+              <td colspan="4" class="empty-state">Memuat data tagihan...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Riwayat Kuitansi Pembayaran</h2>
+      <p class="card-subtitle">Data transaksi dari loket kasir TU (<code>GET /api/pembayaran/me</code>)</p>
+
+      <div id="pembayaranAlert" class="alert hidden" role="alert"></div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead> 
+            <tr>
+              <th>No. Kwitansi</th>
+              <th>Tagihan</th>
+              <th class="text-right">Nominal Bayar</th>
+              <th>Metode</th>
+              <th>Kasir</th>
+              <th>Tanggal Bayar</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="pembayaranTableBody">
+            <tr>
+              <td colspan="6" class="empty-state">Memuat riwayat pembayaran...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Ganti Password</h2>
+      <p class="card-subtitle">Gunakan minimal 6 karakter untuk password baru.</p>
+
+      <div id="passwordAlert" class="alert hidden" role="alert"></div>
+
+      <form id="passwordForm" class="password-form">
+        <div class="form-group">
+          <label for="passwordLama">Password Lama</label>
+          <input id="passwordLama" name="passwordLama" type="password" required>
+        </div>
+        <div class="form-group">
+          <label for="passwordBaru">Password Baru</label>
+          <input id="passwordBaru" name="passwordBaru" type="password" minlength="6" required>
+        </div>
+        <button type="submit" class="btn-primary">Simpan Password Baru</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/siswa.js"></script>
+</body>
+</html>

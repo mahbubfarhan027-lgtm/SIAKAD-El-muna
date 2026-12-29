@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cetak Dokumen — SIAKAD El-muna</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Times New Roman", Times, serif;
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 24px;
+      line-height: 1.5;
+    }
+    .toolbar {
+      max-width: 800px;
+      margin: 0 auto 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .btn {
+      border: none;
+      border-radius: 6px;
+      padding: 9px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-print { background: #1d4ed8; color: #fff; }
+    .btn-back { background: #fff; color: #1e293b; border: 1px solid #cbd5e1; }
+    .paper {
+      max-width: 800px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 40px 48px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+    }
+    .kop {
+      text-align: center;
+      border-bottom: 3px double #0f172a;
+      padding-bottom: 12px;
+      margin-bottom: 24px;
+    }
+    .kop h1 { font-size: 1.4rem; letter-spacing: 0.04em; text-transform: uppercase; }
+    .kop p { font-size: 0.9rem; color: #334155; }
+    .doc-title {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .doc-title h2 {
+      font-size: 1.15rem;
+      text-decoration: underline;
+      text-transform: uppercase;
+    }
+    .doc-title .nomor { font-size: 0.95rem; margin-top: 4px; }
+    table.meta {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0 20px;
+    }
+    table.meta td {
+      padding: 6px 8px;
+      vertical-align: top;
+      font-size: 0.98rem;
+    }
+    table.meta td.label { width: 190px; }
+    table.meta td.sep { width: 16px; }
+    table.detail {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 24px;
+    }
+    table.detail th, table.detail td {
+      border: 1px solid #0f172a;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+    }
+    table.detail th { background: #f1f5f9; text-align: left; }
+    .text-right { text-align: right; }
+    .paragraf { margin-bottom: 14px; text-align: justify; font-size: 1rem; }
+    .ttd-wrap {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 48px;
+    }
+    .ttd { width: 250px; text-align: center; font-size: 0.95rem; }
+    .ttd .space { height: 72px; }
+    .ttd .nama { font-weight: bold; text-decoration: underline; }
+    .empty { text-align: center; padding: 40px; font-family: system-ui, sans-serif; color: #64748b; }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .toolbar { display: none !important; }
+      .paper { box-shadow: none; padding: 12mm 15mm; max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button type="button" class="btn btn-back" onclick="window.close()">Tutup Halaman</button>
+    <button type="button" class="btn btn-print" onclick="window.print()">Cetak / Simpan PDF</button>
+  </div>
+
+  <main id="paper" class="paper">
+    <div class="empty">Memuat dokumen...</div>
+  </main>
+
+  <script>
+    function formatRupiah(value) {
+      return new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        minimumFractionDigits: 0
+      }).format(Number(value || 0));
+    }
+
+    function formatTanggalIndo(value) {
+      if (!value) return "-";
+      const d = new Date(value);
+      if (Number.isNaN(d.getTime())) return value;
+      return d.toLocaleDateString("id-ID", {
+        day: "numeric", month: "long", year: "numeric"
+      });
+    }
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined && text !== null) node.textContent = text;
+      return node;
+    }
+
+    function makeMetaRow(label, value) {
+      const tr = document.createElement("tr");
+      tr.appendChild(el("td", "label", label));
+      tr.appendChild(el("td", "sep", ":"));
+      tr.appendChild(el("td", "", value || "-"));
+      return tr;
+    }
+
+    function renderKop(parent) {
+      const kop = el("div", "kop");
+      kop.appendChild(el("h1", "", "YAYASAN PENDIDIKAN EL-MUNA"));
+      kop.appendChild(el("p", "", "Sistem Informasi Akademik & Keuangan Sekolah (SIAKAD El-muna)"));
+      kop.appendChild(el("p", "", "Jl. Pendidikan No. 1 — Telp. (0341) 000-000"));
+      parent.appendChild(kop);
+    }
+
+    function renderKuitansi(paper, d) {
+      document.title = `Kuitansi ${d.noKwitansi || ""}`;
+      renderKop(paper);
+
+      const title = el("div", "doc-title");
+      title.appendChild(el("h2", "", "KUITANSI PEMBAYARAN"));
+      title.appendChild(el("div", "nomor", `Nomor: ${d.noKwitansi || "-"}`));
+      paper.appendChild(title);
+
+      const meta = el("table", "meta");
+      meta.appendChild(makeMetaRow("Telah Terima Dari", `${d.namaSiswa || "-"} (NIS: ${d.nis || "-"})`));
+      meta.appendChild(makeMetaRow("Kelas / Jenjang", d.kelas || "-"));
+      meta.appendChild(makeMetaRow("Metode Pembayaran", d.metodeBayar || "-"));
+      meta.appendChild(makeMetaRow("Tanggal Pembayaran", formatTanggalIndo(d.tanggalBayar)));
+      paper.appendChild(meta);
+
+      const detail = el("table", "detail");
+      const thead = document.createElement("thead");
+      const htr = document.createElement("tr");
+      htr.appendChild(el("th", "", "Uraian Pembayaran"));
+      htr.appendChild(el("th", "text-right", "Jumlah"));
+      thead.appendChild(htr);
+      detail.appendChild(thead);
+
+      const tbody = document.createElement("tbody");
+      const tr = document.createElement("tr");
+      tr.appendChild(el("td", "", d.namaTagihan || "Pembayaran SPP / Biaya Sekolah"));
+      tr.appendChild(el("td", "text-right", formatRupiah(d.nominalBayar)));
+      tbody.appendChild(tr);
+
+      const totalTr = document.createElement("tr");
+      const totalLabel = el("td", "text-right", "TOTAL DIBAYAR");
+      totalLabel.style.fontWeight = "bold";
+      const totalVal = el("td", "text-right", formatRupiah(d.nominalBayar));
+      totalVal.style.fontWeight = "bold";
+      totalTr.appendChild(totalLabel);
+      totalTr.appendChild(totalVal);
+      tbody.appendChild(totalTr);
+
+      detail.appendChild(tbody);
+      paper.appendChild(detail);
+
+      const ttdWrap = el("div", "ttd-wrap");
+      const ttd = el("div", "ttd");
+      ttd.appendChild(el("div", "", `Dicetak pada ${formatTanggalIndo(new Date())}`));
+      ttd.appendChild(el("div", "", "Petugas Kasir TU,"));
+      ttd.appendChild(el("div", "space", ""));
+      ttd.appendChild(el("div", "nama", d.namaKasir || "Petugas TU"));
+      ttdWrap.appendChild(ttd);
+      paper.appendChild(ttdWrap);
+    }
+
+    function renderSk(paper, d) {
+      document.title = `SK ${d.nomorSk || ""}`;
+      renderKop(paper);
+
+      const title = el("div", "doc-title");
+      title.appendChild(el("h2", "", "SURAT KEPUTUSAN / PERINGATAN (SK)"));
+      title.appendChild(el("div", "nomor", `Nomor: ${d.nomorSk || "-"}`));
+      paper.appendChild(title);
+
+      paper.appendChild(el("p", "paragraf",
+        "Yang bertanda tangan di bawah ini, Wali Kelas pada lingkungan Yayasan Pendidikan El-muna, dengan ini memberikan surat peringatan resmi kepada:"
+      ));
+
+      const meta = el("table", "meta");
+      meta.appendChild(makeMetaRow("Nama Siswa", d.namaSiswa || "-"));
+      meta.appendChild(makeMetaRow("NIS", d.siswaNis || "-"));
+      meta.appendChild(makeMetaRow("Jenjang / Kelas", `${d.jenjang || "-"} ${d.kelas || "-"}`));
+      meta.appendChild(makeMetaRow("Jenis SK", d.jenisSk || "-"));
+      meta.appendChild(makeMetaRow("Jumlah Alpa (A)", `${d.jumlahAlpa || 0} kali`));
+      meta.appendChild(makeMetaRow("Status SK", d.statusSk || "TERBIT"));
+      paper.appendChild(meta);
+
+      paper.appendChild(el("p", "paragraf",
+        `Berdasarkan rekapitulasi presensi kehadiran, yang bersangkutan telah tidak hadir tanpa keterangan (Alpa) sebanyak ${d.jumlahAlpa || 0} kali sehingga melampaui batas ketentuan maksimal (lebih dari 3 kali).`
+      ));
+
+      if (d.catatan) {
+        paper.appendChild(el("p", "paragraf", `Catatan / Tindak Lanjut: ${d.catatan}`));
+      }
+
+      paper.appendChild(el("p", "paragraf",
+        "Demikian surat peringatan ini diterbitkan untuk menjadi perhatian bersama antara siswa, orang tua/wali murid, dan pihak sekolah."
+      ));
+
+      const ttdWrap = el("div", "ttd-wrap");
+      const ttd = el("div", "ttd");
+      ttd.appendChild(el("div", "", `Diterbitkan tanggal ${formatTanggalIndo(d.tanggalTerbit)}`));
+      ttd.appendChild(el("div", "", `Wali Kelas ${d.jenjang || ""} ${d.kelas || ""},`));
+      ttd.appendChild(el("div", "space", ""));
+      ttd.appendChild(el("div", "nama", d.namaWaliKelas || "Wali Kelas"));
+      ttdWrap.appendChild(ttd);
+      paper.appendChild(ttdWrap);
+    }
+
+    (function init() {
+      const paper = document.getElementById("paper");
+      const raw = localStorage.getItem("elmuna_print_payload");
+      if (!raw) {
+        paper.innerHTML = "";
+        paper.appendChild(el("div", "empty", "Tidak ada data dokumen untuk dicetak. Buka kembali melalui tombol Cetak PDF."));
+        return;
+      }
+
+      const payload = JSON.parse(raw);
+      paper.innerHTML = "";
+      if (payload.type === "kuitansi") {
+        renderKuitansi(paper, payload.data);
+      } else if (payload.type === "sk") {
+        renderSk(paper, payload.data);
+      }
+    })();
+  </script>
+</body>
+</html>
