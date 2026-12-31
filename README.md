@@ -5,7 +5,7 @@
 - **Aplikasi Desktop (`elmuna-Desktop`)** digunakan oleh **Tata Usaha (TU)** untuk administrasi siswa, pengelolaan tarif/tagihan, dan transaksi pembayaran di loket kasir.
 - **Aplikasi Web (`elmuna-react` & `elmuna-Web`)** digunakan sebagai portal bagi **siswa** maupun **guru** untuk mengakses layanan SIAKAD sekolah.
 
-> **Catatan tentang dua folder Web:**  
+> **Catatan tentang Projek:**  
 > Di repository ini terdapat dua proyek web, yaitu **`elmuna-Web`** dan **`elmuna-react`**. Secara fungsi tidak ada perbedaan di antara keduanya—**`elmuna-react`** merupakan hasil migrasi dari *vanilla JavaScript* (`elmuna-Web`) ke **React** agar lebih mudah dikembangkan dan dirawat ke depannya.
 > projek ini dibuat guna melatih pemahaman tentang arsitektur Backend yang bisa digunakan oleh beberapa client dan mengikuti standar industri
 
@@ -19,7 +19,8 @@ SIAKAD-El-muna/
 └── elmuna-Web/        # Portal Web versi awal (Vanilla JavaScript)
 ```
 
-'''Teknologi yang digunakan:
+## Teknologi yang digunakan
+```Teknologi yang digunakan:
 Backend
   ├── java, Spring Boot, Spring Security, Maven
 Database
@@ -28,3 +29,4 @@ Desktop
   ├── Javaswing, Flatlaf
 Web
   ├── React,Vite
+  ```
